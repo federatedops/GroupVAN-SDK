@@ -253,6 +253,7 @@ class User {
   final DateTime createdAt;
   final String? picture;
   final String? memberId;
+  final String? memberName;
   final UserType userType;
   final List<Location> locations;
   final bool hasIdentifixAccess;
@@ -276,6 +277,7 @@ class User {
     this.cartBehavior = CartBehavior.noButton,
     this.picture,
     this.memberId,
+    this.memberName,
     this.userType = UserType.unknown,
     this.locations = const [],
     this.deliveryExpectations = const [],
@@ -294,6 +296,7 @@ class User {
     cartBehavior: CartBehavior.fromValue(json['cart_behavior'] ?? 'no_button'),
     picture: json['picture'],
     memberId: json['member_id'],
+    memberName: json['member_name'],
     userType: UserType.fromValue(json['user_type'] as int? ?? 0),
     locations: (json['locations'] as List?)
         ?.map((e) => Location.fromJson(e as Map<String, dynamic>))
@@ -308,6 +311,7 @@ class User {
     'created_at': createdAt.toIso8601String(),
     'picture': picture,
     'member_id': memberId,
+    'member_name': memberName,
     'user_type': userType.value,
     'locations': locations.map((e) => e.toJson()).toList(),
     'roles': roles,
