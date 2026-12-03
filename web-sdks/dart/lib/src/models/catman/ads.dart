@@ -142,15 +142,13 @@ class CampaignUpdate {
 /// Fields to create or update an [Ad]. On update, omitted fields are left
 /// unchanged (PATCH).
 ///
-/// Provide either [imageUrl] or [imageData] (base64), not both. When
-/// [imageData] is given, [imageFilename] is required; the image is uploaded
-/// and its URL becomes the hero image.
+/// The hero image is set only by uploading [imageData] (base64) with its
+/// [imageFilename]; the uploaded image's URL becomes the hero image.
 class AdUpdate {
   final String? name;
   final String? headline;
   final String? body;
   final String? url;
-  final String? imageUrl;
   final String? imageData;
   final String? imageFilename;
 
@@ -159,7 +157,6 @@ class AdUpdate {
     this.headline,
     this.body,
     this.url,
-    this.imageUrl,
     this.imageData,
     this.imageFilename,
   });
@@ -169,7 +166,6 @@ class AdUpdate {
     if (headline != null) 'headline': headline,
     if (body != null) 'body': body,
     if (url != null) 'url': url,
-    if (imageUrl != null) 'image_url': imageUrl,
     if (imageData != null) 'image_data': imageData,
     if (imageFilename != null) 'image_filename': imageFilename,
   };
