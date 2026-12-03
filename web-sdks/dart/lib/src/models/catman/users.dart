@@ -125,6 +125,63 @@ class NewUser {
   };
 }
 
+/// Request body for editing a user; only non-null fields are sent and
+/// merged onto the current record.
+///
+/// Set [clearTerminalPin] to remove the user's terminal PIN.
+class UserUpdate {
+  final String? firstName;
+  final String? lastName;
+  final String? email;
+  final String? address;
+  final String? city;
+  final String? state;
+  final String? zip;
+  final String? phoneNumber;
+  final String? companyName;
+  final String? accountId;
+  final String? terminalPin;
+  final bool clearTerminalPin;
+  final String? employeeId;
+  final String? catalogRegionId;
+
+  const UserUpdate({
+    this.firstName,
+    this.lastName,
+    this.email,
+    this.address,
+    this.city,
+    this.state,
+    this.zip,
+    this.phoneNumber,
+    this.companyName,
+    this.accountId,
+    this.terminalPin,
+    this.clearTerminalPin = false,
+    this.employeeId,
+    this.catalogRegionId,
+  });
+
+  Map<String, dynamic> toJson() => {
+    if (firstName != null) 'first_name': firstName,
+    if (lastName != null) 'last_name': lastName,
+    if (email != null) 'email': email,
+    if (address != null) 'address': address,
+    if (city != null) 'city': city,
+    if (state != null) 'state': state,
+    if (zip != null) 'zip': zip,
+    if (phoneNumber != null) 'phone_number': phoneNumber,
+    if (companyName != null) 'company_name': companyName,
+    if (accountId != null) 'account_id': accountId,
+    if (clearTerminalPin)
+      'terminal_pin': null
+    else if (terminalPin != null)
+      'terminal_pin': terminalPin,
+    if (employeeId != null) 'employee_id': employeeId,
+    if (catalogRegionId != null) 'catalog_region_id': catalogRegionId,
+  };
+}
+
 /// Result of creating a user.
 class CreatedUser {
   final int userId;

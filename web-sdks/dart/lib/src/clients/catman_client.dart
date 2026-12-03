@@ -367,6 +367,28 @@ class CatmanClient extends ApiClient {
     }
   }
 
+  /// Edit the user [userId] within the authenticated member, returning the
+  /// updated detail. Fails with 400 on invalid fields, an invalid address or
+  /// catalog region, or an email already in use.
+  Future<Result<UserDetail>> updateUser(int userId, UserUpdate update) async {
+    try {
+      final response = await patch<Map<String, dynamic>>(
+        '/v3/catman/users/$userId',
+        data: update.toJson(),
+        decoder: (data) => data as Map<String, dynamic>,
+      );
+
+      return Success(UserDetail.fromJson(response.data));
+    } catch (e) {
+      GroupVanLogger.catman.severe('Failed to update user: $e');
+      return Failure(
+        e is GroupVanException
+            ? e
+            : NetworkException('Failed to update user: $e'),
+      );
+    }
+  }
+
   /// Get the locations assigned to the user [userId] within the authenticated
   /// member.
   Future<Result<List<Location>>> getUserLocations(String userId) async {
@@ -940,6 +962,16 @@ class GroupVANCatman {
   /// Get full detail for the user [userId] within the authenticated member.
   Future<UserDetail> getUserDetail(int userId) async {
     final result = await _client.getUserDetail(userId);
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// Edit the user [userId] within the authenticated member, returning the
+  /// updated detail.
+  Future<UserDetail> updateUser(int userId, UserUpdate update) async {
+    final result = await _client.updateUser(userId, update);
     if (result.isFailure) {
       throw Exception('Unexpected error: ${result.error}');
     }

@@ -155,6 +155,7 @@ export 'src/models/models.dart'
         UserTypeInfo,
         UserLocationInput,
         NewUser,
+        UserUpdate,
         CreatedUser,
         UserType,
         MemberLocation,
