@@ -481,6 +481,7 @@ class GroupVanHttpClient {
           endpoint: e.requestOptions.path,
           method: e.requestOptions.method,
           responseBody: responseData,
+          responseData: e.response?.data,
           context: {'correlation_id': correlationId},
         );
 

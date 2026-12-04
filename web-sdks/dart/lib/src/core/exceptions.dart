@@ -57,12 +57,17 @@ class HttpException extends GroupVanException {
   /// Response body if available
   final String? responseBody;
 
+  /// The decoded response body (a `Map` for the API's JSON problem details),
+  /// for reading fields such as `detail` without parsing [responseBody].
+  final Object? responseData;
+
   HttpException(
     super.message, {
     required this.statusCode,
     required this.endpoint,
     required this.method,
     this.responseBody,
+    this.responseData,
     super.context,
     super.timestamp,
   });
