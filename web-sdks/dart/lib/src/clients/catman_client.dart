@@ -1,6 +1,8 @@
 /// Catman API: low-level [CatmanClient] and public [GroupVANCatman].
 library;
 
+import 'dart:convert';
+
 import '../core/exceptions.dart';
 import '../core/response.dart';
 import '../logging.dart';
@@ -771,6 +773,38 @@ class CatmanClient extends ApiClient {
     }
   }
 
+  /// Preview what uploading [zipBytes] (a zip of AConneX MCL catalog files)
+  /// would change. Nothing is published.
+  Future<Result<MclUploadSummary>> previewAconnexMcl(List<int> zipBytes) =>
+      _aconnexMcl('preview', zipBytes);
+
+  /// Publish the AConneX MCL catalog files in [zipBytes], replacing the live
+  /// catalogs they match.
+  Future<Result<MclUploadSummary>> publishAconnexMcl(List<int> zipBytes) =>
+      _aconnexMcl('publish', zipBytes);
+
+  Future<Result<MclUploadSummary>> _aconnexMcl(
+    String action,
+    List<int> zipBytes,
+  ) async {
+    try {
+      final response = await post<Map<String, dynamic>>(
+        '/v3/catman/aconnex-mcl/$action',
+        data: {'file_data': base64Encode(zipBytes)},
+        decoder: (data) => data as Map<String, dynamic>,
+      );
+
+      return Success(MclUploadSummary.fromJson(response.data));
+    } catch (e) {
+      GroupVanLogger.catman.severe('Failed to $action AConneX MCL upload: $e');
+      return Failure(
+        e is GroupVanException
+            ? e
+            : NetworkException('Failed to $action AConneX MCL upload: $e'),
+      );
+    }
+  }
+
   /// Get the public URL of the default logo for the member [memberNumber].
   Future<Result<String>> getMemberLogo(String memberNumber) async {
     try {
@@ -1151,6 +1185,26 @@ class GroupVANCatman {
     final result = await _client.getMemberLogo(memberNumber);
     if (result.isFailure) {
       throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// Preview what uploading [zipBytes] (a zip of AConneX MCL catalog files)
+  /// would change. Nothing is published.
+  Future<MclUploadSummary> previewAconnexMcl(List<int> zipBytes) async {
+    final result = await _client.previewAconnexMcl(zipBytes);
+    if (result.isFailure) {
+      throw result.error;
+    }
+    return result.value;
+  }
+
+  /// Publish the AConneX MCL catalog files in [zipBytes], replacing the live
+  /// catalogs they match.
+  Future<MclUploadSummary> publishAconnexMcl(List<int> zipBytes) async {
+    final result = await _client.publishAconnexMcl(zipBytes);
+    if (result.isFailure) {
+      throw result.error;
     }
     return result.value;
   }
