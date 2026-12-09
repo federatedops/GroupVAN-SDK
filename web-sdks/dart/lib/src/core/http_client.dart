@@ -4,6 +4,8 @@
 /// retry logic, caching, and comprehensive error handling.
 library http_client;
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:uuid/uuid.dart';
@@ -481,6 +483,7 @@ class GroupVanHttpClient {
           endpoint: e.requestOptions.path,
           method: e.requestOptions.method,
           responseBody: responseData,
+          problemDetails: jsonObjectFromResponseData(e.response?.data),
           context: {'correlation_id': correlationId},
         );
 
@@ -530,6 +533,23 @@ class GroupVanHttpClient {
 ///
 /// Dio's own messages span several sentences of explanation, which is noise in
 /// logs and in the exceptions surfaced to callers.
+/// The body of a response as a JSON object, or null when it is not one.
+///
+/// Dio hands back a JSON body already decoded, and a body it could not decode
+/// as a string.
+Map<String, dynamic>? jsonObjectFromResponseData(Object? data) {
+  Object? decoded = data;
+  if (data is String) {
+    try {
+      decoded = jsonDecode(data);
+    } on FormatException {
+      return null;
+    }
+  }
+  if (decoded is! Map) return null;
+  return decoded.map((key, value) => MapEntry(key.toString(), value));
+}
+
 String _dioErrorSummary(DioException e) {
   final String summary;
   switch (e.type) {

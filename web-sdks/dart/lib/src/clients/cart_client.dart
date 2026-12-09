@@ -220,10 +220,15 @@ class GroupVANCart {
   }
 
   /// Checkout a cart, placing orders for all items
+  ///
+  /// Throws the underlying [GroupVanException] on failure. A rejected order
+  /// is an [HttpException] whose [HttpException.statusCode] and
+  /// [HttpException.problemTitle] say why (for example 400,
+  /// `Purchase order number required`).
   Future<CheckoutResponse> checkout(CheckoutRequest request) async {
     final result = await _client.checkout(request: request);
     if (result.isFailure) {
-      throw Exception('Unexpected error: ${result.error}');
+      throw result.error;
     }
     return result.value;
   }
