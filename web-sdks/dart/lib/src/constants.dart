@@ -1,4 +1,31 @@
-enum CountryCode { us, ca, mx }
+enum CountryCode {
+  us('1'),
+  ca('2'),
+  mx('3');
+
+  const CountryCode(this.regionId);
+
+  /// Catalog region id, as in the buyers guide's `"1^2"` region strings.
+  final String regionId;
+
+  /// Uppercase code the API uses, e.g. `US`.
+  String get code => name.toUpperCase();
+
+  /// Parses catalog regions: a list of codes (`["US", "CA"]`) or a
+  /// `^`-separated region id string (`"1^2"`). Unknown values are skipped.
+  static List<CountryCode> parseRegions(Object? value) {
+    final parts = switch (value) {
+      String s => s.split('^'),
+      List l => l.map((e) => e.toString()),
+      _ => const <String>[],
+    };
+    return [
+      for (final part in parts)
+        for (final c in CountryCode.values)
+          if (c.code == part.toUpperCase() || c.regionId == part) c,
+    ];
+  }
+}
 
 enum CountryDivisionCode {
   alabama(countryCode: CountryCode.us, abbreviation: 'AL', name: 'Alabama'),
