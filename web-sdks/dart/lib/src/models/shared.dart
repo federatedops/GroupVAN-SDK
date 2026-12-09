@@ -55,6 +55,9 @@ class Vehicle extends Serviceable {
   final String? engineId;
   final String? engine;
 
+  /// Regions the engine is sold in (`US`, `CA`, `MX`); only set by `getEngines`.
+  final List<String>? engineRegions;
+
   const Vehicle({
     required super.id,
     required this.year,
@@ -62,6 +65,7 @@ class Vehicle extends Serviceable {
     required this.model,
     this.engineId,
     this.engine,
+    this.engineRegions,
     super.vin,
     super.previousVehicleId,
     super.description,
@@ -79,6 +83,9 @@ class Vehicle extends Serviceable {
     model: json['model'],
     engineId: json['engine_id'],
     engine: json['engine'],
+    engineRegions: json['engine_regions'] == null
+        ? null
+        : List<String>.from(json['engine_regions']),
     vin: json['vin'],
     previousVehicleId: json['previous_vehicle_id'],
     description: json['description'],
@@ -94,6 +101,7 @@ class Vehicle extends Serviceable {
     'model': model,
     if (engineId != null) 'engine_id': engineId,
     if (engine != null) 'engine': engine,
+    if (engineRegions != null) 'engine_regions': engineRegions,
     if (vin != null) 'vin': vin,
     if (previousVehicleId != null) 'previous_vehicle_id': previousVehicleId,
     if (description != null) 'description': description,
