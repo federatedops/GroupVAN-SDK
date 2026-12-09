@@ -68,11 +68,11 @@ void main() {
     expect(option.regions, [CountryCode.us, CountryCode.ca]);
   });
 
-  test('BuyersGuideModel parses and writes back region id strings', () {
+  test('BuyersGuideModel parses regions and keeps unknown ids', () {
     final json = {
       'model_id': 812,
       'model_name': 'Jetta',
-      'model_regions': '1^3',
+      'model_regions': '1^3^4',
     };
     final model = BuyersGuideModel.fromJson(json);
 

@@ -453,13 +453,16 @@ class BuyersGuideMake {
   final int id;
   final String name;
   final int rank;
-  final List<CountryCode> regions;
+  /// Raw catalog region ids, e.g. `"1^2"`; kept so unknown ids survive [toJson].
+  final String regionIds;
+
+  List<CountryCode> get regions => CountryCode.parseRegions(regionIds);
 
   const BuyersGuideMake({
     required this.id,
     required this.name,
     required this.rank,
-    required this.regions,
+    required this.regionIds,
   });
 
   factory BuyersGuideMake.fromJson(Map<String, dynamic> json) =>
@@ -467,14 +470,14 @@ class BuyersGuideMake {
         id: json['make_id'],
         name: json['make_name'],
         rank: json['make_rank'],
-        regions: CountryCode.parseRegions(json['make_regions']),
+        regionIds: json['make_regions'],
       );
 
   Map<String, dynamic> toJson() => {
     'make_id': id,
     'make_name': name,
     'make_rank': rank,
-    'make_regions': regions.map((r) => r.regionId).join('^'),
+    'make_regions': regionIds,
   };
 }
 
@@ -482,25 +485,28 @@ class BuyersGuideMake {
 class BuyersGuideModel {
   final int id;
   final String name;
-  final List<CountryCode> regions;
+  /// Raw catalog region ids, e.g. `"1^2"`; kept so unknown ids survive [toJson].
+  final String regionIds;
+
+  List<CountryCode> get regions => CountryCode.parseRegions(regionIds);
 
   const BuyersGuideModel({
     required this.id,
     required this.name,
-    required this.regions,
+    required this.regionIds,
   });
 
   factory BuyersGuideModel.fromJson(Map<String, dynamic> json) =>
       BuyersGuideModel(
         id: json['model_id'],
         name: json['model_name'],
-        regions: CountryCode.parseRegions(json['model_regions']),
+        regionIds: json['model_regions'],
       );
 
   Map<String, dynamic> toJson() => {
     'model_id': id,
     'model_name': name,
-    'model_regions': regions.map((r) => r.regionId).join('^'),
+    'model_regions': regionIds,
   };
 }
 
@@ -508,25 +514,28 @@ class BuyersGuideModel {
 class BuyersGuideYear {
   final int id;
   final String name;
-  final List<CountryCode> regions;
+  /// Raw catalog region ids, e.g. `"1^2"`; kept so unknown ids survive [toJson].
+  final String regionIds;
+
+  List<CountryCode> get regions => CountryCode.parseRegions(regionIds);
 
   const BuyersGuideYear({
     required this.id,
     required this.name,
-    required this.regions,
+    required this.regionIds,
   });
 
   factory BuyersGuideYear.fromJson(Map<String, dynamic> json) =>
       BuyersGuideYear(
         id: json['year_id'],
         name: json['year_name'],
-        regions: CountryCode.parseRegions(json['year_regions']),
+        regionIds: json['year_regions'],
       );
 
   Map<String, dynamic> toJson() => {
     'year_id': id,
     'year_name': name,
-    'year_regions': regions.map((r) => r.regionId).join('^'),
+    'year_regions': regionIds,
   };
 }
 
