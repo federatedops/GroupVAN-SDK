@@ -1,3 +1,5 @@
+import '../constants.dart';
+
 enum DisplayTier { primary, secondary }
 
 enum CatalogType {
@@ -451,7 +453,7 @@ class BuyersGuideMake {
   final int id;
   final String name;
   final int rank;
-  final String regions;
+  final List<CountryCode> regions;
 
   const BuyersGuideMake({
     required this.id,
@@ -465,14 +467,14 @@ class BuyersGuideMake {
         id: json['make_id'],
         name: json['make_name'],
         rank: json['make_rank'],
-        regions: json['make_regions'],
+        regions: CountryCode.parseRegions(json['make_regions']),
       );
 
   Map<String, dynamic> toJson() => {
     'make_id': id,
     'make_name': name,
     'make_rank': rank,
-    'make_regions': regions,
+    'make_regions': regions.map((r) => r.regionId).join('^'),
   };
 }
 
@@ -480,7 +482,7 @@ class BuyersGuideMake {
 class BuyersGuideModel {
   final int id;
   final String name;
-  final String regions;
+  final List<CountryCode> regions;
 
   const BuyersGuideModel({
     required this.id,
@@ -492,13 +494,13 @@ class BuyersGuideModel {
       BuyersGuideModel(
         id: json['model_id'],
         name: json['model_name'],
-        regions: json['model_regions'],
+        regions: CountryCode.parseRegions(json['model_regions']),
       );
 
   Map<String, dynamic> toJson() => {
     'model_id': id,
     'model_name': name,
-    'model_regions': regions,
+    'model_regions': regions.map((r) => r.regionId).join('^'),
   };
 }
 
@@ -506,7 +508,7 @@ class BuyersGuideModel {
 class BuyersGuideYear {
   final int id;
   final String name;
-  final String regions;
+  final List<CountryCode> regions;
 
   const BuyersGuideYear({
     required this.id,
@@ -518,13 +520,13 @@ class BuyersGuideYear {
       BuyersGuideYear(
         id: json['year_id'],
         name: json['year_name'],
-        regions: json['year_regions'],
+        regions: CountryCode.parseRegions(json['year_regions']),
       );
 
   Map<String, dynamic> toJson() => {
     'year_id': id,
     'year_name': name,
-    'year_regions': regions,
+    'year_regions': regions.map((r) => r.regionId).join('^'),
   };
 }
 

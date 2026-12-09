@@ -1,3 +1,4 @@
+import '../constants.dart';
 import 'shared.dart';
 
 /// Vehicle group information
@@ -70,7 +71,7 @@ class VehicleFilterRequest {
 class VehicleFilterOption {
   final int id;
   final String name;
-  final List<String> regions;
+  final List<CountryCode> regions;
   final int? rank;
 
   const VehicleFilterOption({
@@ -84,7 +85,7 @@ class VehicleFilterOption {
     return VehicleFilterOption(
       id: json['${type}_id'],
       name: json['${type}_name'],
-      regions: List<String>.from(json['${type}_regions'] ?? []),
+      regions: CountryCode.parseRegions(json['${type}_regions']),
       rank: json['${type}_rank'] as int?,
     );
   }
