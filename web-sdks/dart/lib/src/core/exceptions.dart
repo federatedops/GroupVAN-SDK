@@ -55,7 +55,16 @@ class HttpException extends GroupVanException {
   final String method;
 
   /// Response body if available
+  ///
+  /// This is the body's string form. For a JSON body that is the decoded
+  /// object's `toString()`, which is not JSON; read [problemDetails] instead.
   final String? responseBody;
+
+  /// The response body as a JSON object, when the server sent one
+  ///
+  /// Error responses are RFC 9457 problem details, so this usually carries
+  /// `title` and `detail`.
+  final Map<String, dynamic>? problemDetails;
 
   HttpException(
     super.message, {
@@ -63,9 +72,22 @@ class HttpException extends GroupVanException {
     required this.endpoint,
     required this.method,
     this.responseBody,
+    this.problemDetails,
     super.context,
     super.timestamp,
   });
+
+  /// Short summary of the problem from [problemDetails], when present
+  String? get problemTitle => _problemText('title');
+
+  /// Explanation of the problem from [problemDetails], when present
+  String? get problemDetail => _problemText('detail');
+
+  String? _problemText(String field) {
+    final text = problemDetails?[field];
+    if (text is! String || text.trim().isEmpty) return null;
+    return text.trim();
+  }
 
   /// Whether this is a client error (4xx)
   bool get isClientError => statusCode >= 400 && statusCode < 500;
