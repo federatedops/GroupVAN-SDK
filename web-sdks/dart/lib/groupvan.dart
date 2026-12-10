@@ -163,6 +163,7 @@ export 'src/models/models.dart'
         MclLine,
         MclLineChange,
         MclCatalogSummary,
+        MclIgnoredFile,
         MclUploadSummary,
         LocationDetails,
         LocationMember,

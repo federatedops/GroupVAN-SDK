@@ -7,6 +7,7 @@ void main() {
       'catalogs': [
         {
           'name': 'KOIWH',
+          'uploaded_as': 'KOIWH1',
           'status': 'changed',
           'error': null,
           'lines_before': 603,
@@ -32,12 +33,19 @@ void main() {
           'changed': [],
         },
       ],
-      'ignored': ['BRANDNEW'],
+      'ignored': [
+        {'name': 'BRANDNEW', 'did_you_mean': null},
+        {'name': 'BERODIN', 'did_you_mean': 'BERRODIN'},
+      ],
     });
 
-    expect(summary.ignored, ['BRANDNEW']);
+    expect(summary.ignored.first.name, 'BRANDNEW');
+    expect(summary.ignored.first.didYouMean, isNull);
+    expect(summary.ignored.last.didYouMean, 'BERRODIN');
     final koiwh = summary.catalogs.first;
     expect(koiwh.name, 'KOIWH');
+    expect(koiwh.uploadedAs, 'KOIWH1');
+    expect(summary.catalogs.last.uploadedAs, 'OE');
     expect(koiwh.linesAfter, 586);
     expect(koiwh.added.single.code, 'DEN');
     expect(koiwh.removed.single.description, 'GATES');

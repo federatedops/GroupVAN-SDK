@@ -34,6 +34,9 @@ class MclLineChange {
 class MclCatalogSummary {
   final String name;
 
+  /// The name the file had in the upload, e.g. `BERRODIN1` for `BERRODIN`.
+  final String uploadedAs;
+
   /// `changed`, `unchanged` or `invalid`.
   final String status;
   final String? error;
@@ -45,6 +48,7 @@ class MclCatalogSummary {
 
   const MclCatalogSummary({
     required this.name,
+    required this.uploadedAs,
     required this.status,
     required this.error,
     required this.linesBefore,
@@ -61,6 +65,7 @@ class MclCatalogSummary {
             .toList();
     return MclCatalogSummary(
       name: json['name'] as String,
+      uploadedAs: json['uploaded_as'] as String? ?? json['name'] as String,
       status: json['status'] as String,
       error: json['error'] as String?,
       linesBefore: json['lines_before'] as int? ?? 0,
@@ -72,12 +77,27 @@ class MclCatalogSummary {
   }
 }
 
+/// An uploaded file that matches no existing catalog.
+class MclIgnoredFile {
+  final String name;
+
+  /// The closest existing catalog name, when one is close enough to suggest.
+  final String? didYouMean;
+
+  const MclIgnoredFile({required this.name, required this.didYouMean});
+
+  factory MclIgnoredFile.fromJson(Map<String, dynamic> json) => MclIgnoredFile(
+    name: json['name'] as String,
+    didYouMean: json['did_you_mean'] as String?,
+  );
+}
+
 /// Result of previewing or publishing an AConneX MCL upload.
 class MclUploadSummary {
   final List<MclCatalogSummary> catalogs;
 
-  /// Catalog names in the upload that match no existing catalog.
-  final List<String> ignored;
+  /// Files in the upload that match no existing catalog.
+  final List<MclIgnoredFile> ignored;
 
   const MclUploadSummary({required this.catalogs, required this.ignored});
 
@@ -86,6 +106,8 @@ class MclUploadSummary {
         catalogs: (json['catalogs'] as List<dynamic>? ?? [])
             .map((c) => MclCatalogSummary.fromJson(c as Map<String, dynamic>))
             .toList(),
-        ignored: (json['ignored'] as List<dynamic>? ?? []).cast<String>(),
+        ignored: (json['ignored'] as List<dynamic>? ?? [])
+            .map((i) => MclIgnoredFile.fromJson(i as Map<String, dynamic>))
+            .toList(),
       );
 }
