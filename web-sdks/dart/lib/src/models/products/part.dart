@@ -16,6 +16,7 @@ class Part implements Comparable {
   final int? parentPartTypeId;
   final int? partTypeId;
   final String? partTypeName;
+  final String? description;
   final bool buyersGuide;
   final bool primaryImageExists;
   final bool secondaryImageExists;
@@ -47,6 +48,7 @@ class Part implements Comparable {
     this.parentPartTypeId,
     this.partTypeId,
     this.partTypeName,
+    this.description,
     required this.buyersGuide,
     required this.primaryImageExists,
     required this.secondaryImageExists,
@@ -81,6 +83,7 @@ class Part implements Comparable {
     parentPartTypeId: json['parent_part_type_id'],
     partTypeId: json['part_type_id'],
     partTypeName: json['part_type_name'],
+    description: json['description'],
     buyersGuide: json['buyers_guide'],
     primaryImageExists: json['primary_image_exists'],
     secondaryImageExists: json['secondary_image_exists'],

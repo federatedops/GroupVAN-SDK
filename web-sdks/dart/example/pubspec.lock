@@ -206,7 +206,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "4.3.0"
+    version: "5.1.0"
   hive_ce:
     dependency: transitive
     description:
