@@ -178,6 +178,62 @@ class CatmanClient extends ApiClient {
     }
   }
 
+  /// List the authenticated user's custom categories, ordered by name.
+  Future<Result<List<CustomCategory>>> getCustomCategories() async {
+    try {
+      final response = await get<Map<String, dynamic>>(
+        '/v3/catman/categories/custom/',
+        decoder: (data) => data as Map<String, dynamic>,
+      );
+
+      final categories =
+          (response.data['categories'] as List<dynamic>? ?? const [])
+              .map((c) => CustomCategory.fromJson(c as Map<String, dynamic>))
+              .toList();
+
+      return Success(categories);
+    } catch (e) {
+      GroupVanLogger.catman.severe('Failed to get custom categories: $e');
+      return Failure(
+        e is GroupVanException
+            ? e
+            : NetworkException('Failed to get custom categories: $e'),
+      );
+    }
+  }
+
+  /// List the part types with application data assigned to the user's custom
+  /// category [categoryId]. Fails with 404 if the category is not the user's.
+  Future<Result<List<CustomCategoryPartType>>> getCustomCategoryPartTypes(
+    int categoryId,
+  ) async {
+    try {
+      final response = await get<Map<String, dynamic>>(
+        '/v3/catman/categories/custom/$categoryId/part_types',
+        decoder: (data) => data as Map<String, dynamic>,
+      );
+
+      final partTypes =
+          (response.data['part_types'] as List<dynamic>? ?? const [])
+              .map(
+                (p) =>
+                    CustomCategoryPartType.fromJson(p as Map<String, dynamic>),
+              )
+              .toList();
+
+      return Success(partTypes);
+    } catch (e) {
+      GroupVanLogger.catman.severe(
+        'Failed to get custom category part types: $e',
+      );
+      return Failure(
+        e is GroupVanException
+            ? e
+            : NetworkException('Failed to get custom category part types: $e'),
+      );
+    }
+  }
+
   /// Create a custom catalog, returning the new catalog id.
   Future<Result<int>> createCatalog(CatalogCreateRequest catalog) async {
     try {
@@ -863,6 +919,27 @@ class GroupVANCatman {
   /// List the authenticated member's custom catalogs.
   Future<List<CustomCatalog>> getCatalogs() async {
     final result = await _client.getCatalogs();
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the authenticated user's custom categories, ordered by name.
+  Future<List<CustomCategory>> getCustomCategories() async {
+    final result = await _client.getCustomCategories();
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the part types with application data assigned to the user's custom
+  /// category [categoryId].
+  Future<List<CustomCategoryPartType>> getCustomCategoryPartTypes(
+    int categoryId,
+  ) async {
+    final result = await _client.getCustomCategoryPartTypes(categoryId);
     if (result.isFailure) {
       throw Exception('Unexpected error: ${result.error}');
     }

@@ -148,6 +148,8 @@ export 'src/models/models.dart'
         CommoditySubCategory,
         CommodityPart,
         CatalogData,
+        CustomCategory,
+        CustomCategoryPartType,
         UserAccount,
         UserDetail,
         UserRole,
