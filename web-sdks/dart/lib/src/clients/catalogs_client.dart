@@ -1,6 +1,7 @@
 /// Catalogs API: low-level [CatalogsClient] and public [GroupVANCatalogs].
 library;
 
+import '../constants.dart';
 import '../core/exceptions.dart';
 import '../core/response.dart';
 import '../logging.dart';
@@ -99,10 +100,14 @@ class CatalogsClient extends ApiClient {
     required int catalogId,
     required String vehicleId,
     bool? disableFilters,
+    LanguageCode? languageCode,
   }) async {
     final queryParams = <String, dynamic>{};
     if (disableFilters != null) {
       queryParams['disable_filters'] = disableFilters;
+    }
+    if (languageCode != null) {
+      queryParams['language_code'] = languageCode.code;
     }
 
     try {
@@ -515,11 +520,13 @@ class GroupVANCatalogs {
     required int catalogId,
     required String vehicleId,
     bool? disableFilters,
+    LanguageCode? languageCode,
   }) async {
     final result = await _client.getVehicleCategories(
       catalogId: catalogId,
       vehicleId: vehicleId,
       disableFilters: disableFilters,
+      languageCode: languageCode,
     );
     if (result.isFailure) {
       throw Exception('Unexpected error: ${result.error}');

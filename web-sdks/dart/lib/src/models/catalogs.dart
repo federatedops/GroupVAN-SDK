@@ -269,17 +269,20 @@ class ProductListingRequest {
   final String? vehicleId;
   final List<int> itemIds;
   final int showAll;
+  final LanguageCode? languageCode;
 
   const ProductListingRequest({
     required this.vehicleId,
     required this.itemIds,
     required this.showAll,
+    this.languageCode,
   });
 
   Map<String, dynamic> toJson() => {
     'vehicle_id': vehicleId,
     'item_ids': itemIds,
     'show_all': showAll,
+    if (languageCode != null) 'language_code': languageCode!.code,
   };
 }
 
