@@ -178,4 +178,4 @@ export 'src/models/models.dart'
         DiscrepancyScreenshotResponse;
 
 // Constants
-export 'src/constants.dart' show CountryCode, CountryDivisionCode;
+export 'src/constants.dart' show CountryCode, CountryDivisionCode, LanguageCode;

@@ -27,6 +27,15 @@ enum CountryCode {
   }
 }
 
+enum LanguageCode {
+  en,
+  es,
+  fr;
+
+  /// Uppercase code the API uses, e.g. `ES`.
+  String get code => name.toUpperCase();
+}
+
 enum CountryDivisionCode {
   alabama(countryCode: CountryCode.us, abbreviation: 'AL', name: 'Alabama'),
   alaska(countryCode: CountryCode.us, abbreviation: 'AK', name: 'Alaska'),
