@@ -234,6 +234,90 @@ class CatmanClient extends ApiClient {
     }
   }
 
+  /// GET a catman list endpoint and decode the list under [key].
+  Future<Result<List<T>>> _getList<T>(
+    String path,
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+    String description,
+  ) async {
+    try {
+      final response = await get<Map<String, dynamic>>(
+        path,
+        decoder: (data) => data as Map<String, dynamic>,
+      );
+
+      final items = (response.data[key] as List<dynamic>? ?? const [])
+          .map((item) => fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      return Success(items);
+    } catch (e) {
+      GroupVanLogger.catman.severe('Failed to get $description: $e');
+      return Failure(
+        e is GroupVanException
+            ? e
+            : NetworkException('Failed to get $description: $e'),
+      );
+    }
+  }
+
+  /// List the Total Job categories, ordered by name.
+  Future<Result<List<SharedCategory>>> getTotalJobCategories() => _getList(
+    '/v3/catman/categories/total_job/',
+    'categories',
+    SharedCategory.fromJson,
+    'total job categories',
+  );
+
+  /// List the part types with application data in the Total Job category
+  /// [categoryId]. Fails with 404 if the category does not exist.
+  Future<Result<List<SharedCategoryPartType>>> getTotalJobPartTypes(
+    int categoryId,
+  ) => _getList(
+    '/v3/catman/categories/total_job/$categoryId/part_types',
+    'part_types',
+    SharedCategoryPartType.fromJson,
+    'total job part types',
+  );
+
+  /// List the part shadow groups, ordered by name.
+  Future<Result<List<SharedCategory>>> getPartShadowGroups() => _getList(
+    '/v3/catman/categories/part_shadowing/',
+    'categories',
+    SharedCategory.fromJson,
+    'part shadow groups',
+  );
+
+  /// List the part types with application data in the part shadow group
+  /// [categoryId]. Fails with 404 if the group does not exist.
+  Future<Result<List<SharedCategoryPartType>>> getPartShadowGroupPartTypes(
+    int categoryId,
+  ) => _getList(
+    '/v3/catman/categories/part_shadowing/$categoryId/part_types',
+    'part_types',
+    SharedCategoryPartType.fromJson,
+    'part shadow group part types',
+  );
+
+  /// List every part shadow group containing [partTypeId], each with its
+  /// part types. Empty if the part type is in no group.
+  Future<Result<List<ShadowGroup>>> getPartTypeShadowGroups(int partTypeId) =>
+      _getList(
+        '/v3/catman/categories/part_shadowing/part_types/$partTypeId/groups',
+        'groups',
+        ShadowGroup.fromJson,
+        'part type shadow groups',
+      );
+
+  /// List every part type that has slang terms, ordered by name.
+  Future<Result<List<SlangPartType>>> getSlangDefinitions() => _getList(
+    '/v3/catman/categories/slang/',
+    'part_types',
+    SlangPartType.fromJson,
+    'slang definitions',
+  );
+
   /// Create a custom catalog, returning the new catalog id.
   Future<Result<int>> createCatalog(CatalogCreateRequest catalog) async {
     try {
@@ -940,6 +1024,67 @@ class GroupVANCatman {
     int categoryId,
   ) async {
     final result = await _client.getCustomCategoryPartTypes(categoryId);
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the Total Job categories, ordered by name.
+  Future<List<SharedCategory>> getTotalJobCategories() async {
+    final result = await _client.getTotalJobCategories();
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the part types with application data in the Total Job category
+  /// [categoryId].
+  Future<List<SharedCategoryPartType>> getTotalJobPartTypes(
+    int categoryId,
+  ) async {
+    final result = await _client.getTotalJobPartTypes(categoryId);
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the part shadow groups, ordered by name.
+  Future<List<SharedCategory>> getPartShadowGroups() async {
+    final result = await _client.getPartShadowGroups();
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List the part types with application data in the part shadow group
+  /// [categoryId].
+  Future<List<SharedCategoryPartType>> getPartShadowGroupPartTypes(
+    int categoryId,
+  ) async {
+    final result = await _client.getPartShadowGroupPartTypes(categoryId);
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List every part shadow group containing [partTypeId], each with its
+  /// part types.
+  Future<List<ShadowGroup>> getPartTypeShadowGroups(int partTypeId) async {
+    final result = await _client.getPartTypeShadowGroups(partTypeId);
+    if (result.isFailure) {
+      throw Exception('Unexpected error: ${result.error}');
+    }
+    return result.value;
+  }
+
+  /// List every part type that has slang terms, ordered by name.
+  Future<List<SlangPartType>> getSlangDefinitions() async {
+    final result = await _client.getSlangDefinitions();
     if (result.isFailure) {
       throw Exception('Unexpected error: ${result.error}');
     }
