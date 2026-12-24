@@ -4,6 +4,7 @@ library;
 import 'package:dio/dio.dart';
 
 import '../auth/auth_manager.dart';
+import '../core/exceptions.dart';
 import '../core/http_client.dart';
 import '../core/response.dart';
 
@@ -21,31 +22,13 @@ abstract class ApiClient {
     T Function(dynamic)? decoder,
     Options? options,
   }) async {
-    // Ensure we have a valid (non-expired) token, refreshing if necessary,
-    // before merging it into the request headers.
-    final token = await authManager.getValidAccessToken();
-    final headers = <String, dynamic>{
-      'Authorization': 'Bearer $token',
-      ...?options?.headers,
-    };
-
-    return await httpClient.get<T>(
-      path,
-      queryParameters: queryParameters,
-      decoder: decoder,
-      options: Options(
-        headers: headers,
-        method: options?.method,
-        sendTimeout: options?.sendTimeout,
-        receiveTimeout: options?.receiveTimeout,
-        extra: options?.extra,
-        followRedirects: options?.followRedirects,
-        maxRedirects: options?.maxRedirects,
-        persistentConnection: options?.persistentConnection,
-        requestEncoder: options?.requestEncoder,
-        responseDecoder: options?.responseDecoder,
-        responseType: options?.responseType,
-        validateStatus: options?.validateStatus,
+    return _authorized(
+      options,
+      (options) => httpClient.get<T>(
+        path,
+        queryParameters: queryParameters,
+        decoder: decoder,
+        options: options,
       ),
     );
   }
@@ -58,32 +41,14 @@ abstract class ApiClient {
     T Function(dynamic)? decoder,
     Options? options,
   }) async {
-    // Ensure we have a valid (non-expired) token, refreshing if necessary,
-    // before merging it into the request headers.
-    final token = await authManager.getValidAccessToken();
-    final headers = <String, dynamic>{
-      'Authorization': 'Bearer $token',
-      ...?options?.headers,
-    };
-
-    return await httpClient.post<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      decoder: decoder,
-      options: Options(
-        headers: headers,
-        method: options?.method,
-        sendTimeout: options?.sendTimeout,
-        receiveTimeout: options?.receiveTimeout,
-        extra: options?.extra,
-        followRedirects: options?.followRedirects,
-        maxRedirects: options?.maxRedirects,
-        persistentConnection: options?.persistentConnection,
-        requestEncoder: options?.requestEncoder,
-        responseDecoder: options?.responseDecoder,
-        responseType: options?.responseType,
-        validateStatus: options?.validateStatus,
+    return _authorized(
+      options,
+      (options) => httpClient.post<T>(
+        path,
+        data: _resendable(data),
+        queryParameters: queryParameters,
+        decoder: decoder,
+        options: options,
       ),
     );
   }
@@ -96,32 +61,14 @@ abstract class ApiClient {
     T Function(dynamic)? decoder,
     Options? options,
   }) async {
-    // Ensure we have a valid (non-expired) token, refreshing if necessary,
-    // before merging it into the request headers.
-    final token = await authManager.getValidAccessToken();
-    final headers = <String, dynamic>{
-      'Authorization': 'Bearer $token',
-      ...?options?.headers,
-    };
-
-    return await httpClient.patch<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      decoder: decoder,
-      options: Options(
-        headers: headers,
-        method: options?.method,
-        sendTimeout: options?.sendTimeout,
-        receiveTimeout: options?.receiveTimeout,
-        extra: options?.extra,
-        followRedirects: options?.followRedirects,
-        maxRedirects: options?.maxRedirects,
-        persistentConnection: options?.persistentConnection,
-        requestEncoder: options?.requestEncoder,
-        responseDecoder: options?.responseDecoder,
-        responseType: options?.responseType,
-        validateStatus: options?.validateStatus,
+    return _authorized(
+      options,
+      (options) => httpClient.patch<T>(
+        path,
+        data: _resendable(data),
+        queryParameters: queryParameters,
+        decoder: decoder,
+        options: options,
       ),
     );
   }
@@ -134,32 +81,14 @@ abstract class ApiClient {
     T Function(dynamic)? decoder,
     Options? options,
   }) async {
-    // Ensure we have a valid (non-expired) token, refreshing if necessary,
-    // before merging it into the request headers.
-    final token = await authManager.getValidAccessToken();
-    final headers = <String, dynamic>{
-      'Authorization': 'Bearer $token',
-      ...?options?.headers,
-    };
-
-    return await httpClient.put<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      decoder: decoder,
-      options: Options(
-        headers: headers,
-        method: options?.method,
-        sendTimeout: options?.sendTimeout,
-        receiveTimeout: options?.receiveTimeout,
-        extra: options?.extra,
-        followRedirects: options?.followRedirects,
-        maxRedirects: options?.maxRedirects,
-        persistentConnection: options?.persistentConnection,
-        requestEncoder: options?.requestEncoder,
-        responseDecoder: options?.responseDecoder,
-        responseType: options?.responseType,
-        validateStatus: options?.validateStatus,
+    return _authorized(
+      options,
+      (options) => httpClient.put<T>(
+        path,
+        data: _resendable(data),
+        queryParameters: queryParameters,
+        decoder: decoder,
+        options: options,
       ),
     );
   }
@@ -172,33 +101,52 @@ abstract class ApiClient {
     T Function(dynamic)? decoder,
     Options? options,
   }) async {
-    // Ensure we have a valid (non-expired) token, refreshing if necessary,
-    // before merging it into the request headers.
-    final token = await authManager.getValidAccessToken();
-    final headers = <String, dynamic>{
-      'Authorization': 'Bearer $token',
-      ...?options?.headers,
-    };
-
-    return await httpClient.delete<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      decoder: decoder,
-      options: Options(
-        headers: headers,
-        method: options?.method,
-        sendTimeout: options?.sendTimeout,
-        receiveTimeout: options?.receiveTimeout,
-        extra: options?.extra,
-        followRedirects: options?.followRedirects,
-        maxRedirects: options?.maxRedirects,
-        persistentConnection: options?.persistentConnection,
-        requestEncoder: options?.requestEncoder,
-        responseDecoder: options?.responseDecoder,
-        responseType: options?.responseType,
-        validateStatus: options?.validateStatus,
+    return _authorized(
+      options,
+      (options) => httpClient.delete<T>(
+        path,
+        data: _resendable(data),
+        queryParameters: queryParameters,
+        decoder: decoder,
+        options: options,
       ),
     );
   }
+
+  /// Send a request with a valid access token, refreshing first if it is about
+  /// to expire. If the server rejects the token anyway, refresh and retry once.
+  Future<GroupVanResponse<T>> _authorized<T>(
+    Options? options,
+    Future<GroupVanResponse<T>> Function(Options options) send,
+  ) async {
+    final token = await authManager.getValidAccessToken();
+    try {
+      return await send(_withToken(options, token));
+    } on AuthenticationException catch (e) {
+      if (!e.isRejectedAccessToken) rethrow;
+      final newToken = await authManager.replaceRejectedToken(token);
+      return await send(_withToken(options, newToken));
+    }
+  }
+
+  /// Dio can send a [FormData] only once, so each attempt gets its own copy.
+  dynamic _resendable(dynamic data) => data is FormData ? data.clone() : data;
+
+  Options _withToken(Options? options, String token) => Options(
+    headers: <String, dynamic>{
+      'Authorization': 'Bearer $token',
+      ...?options?.headers,
+    },
+    method: options?.method,
+    sendTimeout: options?.sendTimeout,
+    receiveTimeout: options?.receiveTimeout,
+    extra: options?.extra,
+    followRedirects: options?.followRedirects,
+    maxRedirects: options?.maxRedirects,
+    persistentConnection: options?.persistentConnection,
+    requestEncoder: options?.requestEncoder,
+    responseDecoder: options?.responseDecoder,
+    responseType: options?.responseType,
+    validateStatus: options?.validateStatus,
+  );
 }
