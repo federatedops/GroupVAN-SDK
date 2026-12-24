@@ -116,6 +116,12 @@ class AuthenticationException extends GroupVanException {
     super.timestamp,
   });
 
+  /// Whether the server refused the access token itself. Other 401s, such as a
+  /// missing role, would fail the same way with a new token.
+  bool get isRejectedAccessToken =>
+      errorType == AuthErrorType.invalidToken &&
+      (context?['title']?.toString().endsWith('access token') ?? false);
+
   @override
   String toString() => 'AuthenticationException: $message (Type: $errorType)';
 }

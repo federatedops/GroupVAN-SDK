@@ -452,7 +452,10 @@ class GroupVanHttpClient {
           return AuthenticationException(
             'Authentication failed: ${_dioErrorSummary(e)}',
             errorType: AuthErrorType.invalidToken,
-            context: {'correlation_id': correlationId},
+            context: {
+              'correlation_id': correlationId,
+              if (data is Map) 'title': data['title'],
+            },
           );
         }
 

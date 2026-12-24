@@ -226,6 +226,9 @@ class AuthManager {
   /// Timer for automatic token refresh
   Timer? _refreshTimer;
 
+  /// Delay before retrying a refresh that failed without being refused
+  static const _refreshRetryDelay = Duration(seconds: 30);
+
   /// Completer for ongoing refresh operations
   Completer<void>? _refreshCompleter;
 
@@ -723,6 +726,9 @@ class AuthManager {
     }
 
     _refreshCompleter = Completer<void>();
+    // The error is rethrown below; without this it also surfaces as unhandled
+    // when no other caller is waiting on the completer.
+    _refreshCompleter!.future.ignore();
 
     try {
       // POST with empty body — browser sends the refresh_token cookie
@@ -747,19 +753,24 @@ class AuthManager {
       final error = 'Token refresh failed: ${e.toString()}';
       GroupVanLogger.auth.severe(error);
 
-      // If refresh fails, mark as expired and clear tokens
-      if (_currentStatus.accessToken != null &&
-          _currentStatus.authenticatedAt != null) {
-        await _updateStatus(
-          AuthStatus.expired(
-            error: error,
-            accessToken: _currentStatus.accessToken!,
-            authenticatedAt: _currentStatus.authenticatedAt!,
-            refreshedAt: _currentStatus.refreshedAt,
-          ),
-        );
+      // Only the server refusing the refresh ends the session. Anything else
+      // (offline, timeout, 5xx) leaves the refresh cookie good for a retry.
+      if (e is AuthenticationException) {
+        if (_currentStatus.accessToken != null &&
+            _currentStatus.authenticatedAt != null) {
+          await _updateStatus(
+            AuthStatus.expired(
+              error: error,
+              accessToken: _currentStatus.accessToken!,
+              authenticatedAt: _currentStatus.authenticatedAt!,
+              refreshedAt: _currentStatus.refreshedAt,
+            ),
+          );
+        }
+        await _tokenStorage.clearTokens();
+      } else {
+        _scheduleRefreshRetry();
       }
-      await _tokenStorage.clearTokens();
 
       _refreshCompleter!.completeError(e);
       rethrow;
@@ -819,6 +830,8 @@ class AuthManager {
         decoder: (data) => data as Map<String, dynamic>,
         options: Options(
           headers: {
+            // Tells the server which app's refresh token to revoke
+            if (_clientId != null) 'gv-client-id': _clientId,
             if (currentTokens['accessToken'] != null)
               'Authorization': 'Bearer ${currentTokens['accessToken']}',
           },
@@ -838,7 +851,12 @@ class AuthManager {
   Future<String> getValidAccessToken() async {
     // Check if we need to refresh the token
     if (_currentStatus.needsRefresh) {
-      await refreshToken();
+      try {
+        await refreshToken();
+      } catch (_) {
+        // The current token is still good if the session survived the failure
+        if (!isAuthenticated || _currentStatus.claims!.isExpired) rethrow;
+      }
     }
 
     if (!isAuthenticated || _currentStatus.accessToken == null) {
@@ -849,6 +867,15 @@ class AuthManager {
     }
 
     return _currentStatus.accessToken!;
+  }
+
+  /// Get a new access token after the server rejected [rejected], sharing one
+  /// refresh between requests that were rejected together.
+  Future<String> replaceRejectedToken(String rejected) async {
+    if (_currentStatus.accessToken == rejected) {
+      await refreshToken();
+    }
+    return getValidAccessToken();
   }
 
   /// Validate and restore tokens from storage
@@ -924,18 +951,30 @@ class AuthManager {
           timeUntilExpiration.inMilliseconds - refreshBuffer.inMilliseconds,
     );
     if (refreshTime.inMilliseconds > 0) {
-      _refreshTimer = Timer(refreshTime, () async {
-        try {
-          GroupVanLogger.auth.info('Attempting to refresh token');
-          await refreshToken();
-        } catch (e) {
-          GroupVanLogger.auth.severe('Automatic token refresh failed: $e');
-        }
-      });
+      _refreshTimer = Timer(refreshTime, _refreshInBackground);
 
       GroupVanLogger.auth.fine(
         'Scheduled token refresh in ${refreshTime.inMinutes} minutes',
       );
+    }
+  }
+
+  /// Retry a failed refresh while the access token lasts. After that, the next
+  /// API call refreshes instead.
+  void _scheduleRefreshRetry() {
+    final claims = _currentStatus.claims;
+    if (!isAuthenticated || claims == null || claims.isExpired) return;
+
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer(_refreshRetryDelay, _refreshInBackground);
+  }
+
+  Future<void> _refreshInBackground() async {
+    try {
+      GroupVanLogger.auth.info('Attempting to refresh token');
+      await refreshToken();
+    } catch (e) {
+      GroupVanLogger.auth.severe('Automatic token refresh failed: $e');
     }
   }
 
